@@ -11,18 +11,19 @@ Lil Fun is a professional, interactive Terminal User Interface (TUI) application
 ## ✨ Features
 
 - **Interactive TUI**: Built with the powerful `ratatui` framework.
-- **Smart Package Management**: Detects if tools are installed and offers one-click (or one-press) installation with real-time progress bars.
-- **Dynamic Font Discovery**: Automatically scans your system for `figlet` and `toilet` fonts, allowing you to select different styles dynamically.
-- **Interactive Previews**: Test tools like `cowsay` and `figlet` by entering your own text directly within the TUI.
-- **Extensible Configuration**: All tools, descriptions, and commands are managed via a simple `tools.json` file.
-- **Clean UI**: Features a dedicated banner, status updates, and clear instructions for every tool.
+- **Advanced Previews**: Intelligent execution modes. Long-running or graphical tools (like `xeyes` or `cmatrix`) automatically open in a **new Zellij pane/window** for live previews.
+- **Automatic Script Generator**: Press `Ctrl+S` in the input screen to generate a standalone, executable bash script of your current configuration for system-wide use.
+- **Smart Package Management**: Detects if tools are installed and offers one-click installation with real-time progress bars.
+- **Dynamic Font Discovery**: Automatically scans your system for `figlet` and `toilet` fonts.
+- **Extensible Configuration**: All tools and metadata are managed via a simple `tools.json` file.
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- **Rust**: [Install Rust](https://www.rust-lang.org/tools/install) (latest stable version recommended).
-- **Ubuntu/Debian**: The application is optimized for Ubuntu 26.04+ but works on most Linux distributions using `apt`.
+- **Rust**: [Install Rust](https://www.rust-lang.org/tools/install).
+- **Zellij** (Optional): Highly recommended for advanced multi-pane previews.
+- **Ubuntu/Debian**: Optimized for Ubuntu 26.04+ but compatible with most Linux distros using `apt`.
 
 ### Installation
 
@@ -45,14 +46,20 @@ Lil Fun is a professional, interactive Terminal User Interface (TUI) application
 
 ## 🛠️ Included Tools
 
-Lil Fun manages several classic and modern CLI tools, including:
-- **cowsay**: ASCII art cow message generator.
-- **fortune**: Random quote and message displayer.
-- **xcowsay**: Graphical desktop cow.
-- **toilet & figlet**: Large ASCII text banners with font selection.
-- **cmatrix**: The classic Matrix digital rain.
-- **oneko**: An animated cat that follows your cursor.
-- **bb**: An amazing ASCII art bouncing ball demo.
+Lil Fun manages a wide variety of CLI tools:
+- **ASCII Art**: `cowsay`, `xcowsay`, `toilet`, `figlet`.
+- **Animations**: `cmatrix`, `asciiaquarium`, `bb`, `oneko`.
+- **Utilities**: `fortune`, `rig`, `yes`.
+- **System**: `while loop clock` (stylized), `xeyes` (graphical).
+
+## 🎮 Usage
+
+- **Navigation**: Use `↑`/`↓` arrow keys or press numbers `1-9`.
+- **Select/Install**: Press `Enter` to select a tool or start installation.
+- **Font Selection**: For supported tools, choose from system-discovered fonts.
+- **Run Tool**: Press `Enter` in the input screen.
+- **Generate Script**: Press `Ctrl+S` in the input screen to save a custom bash script.
+- **Exit/Back**: Press `Esc` to go back or `q` to quit from the main menu.
 
 ## 📂 Project Structure
 
@@ -71,4 +78,3 @@ This project is open-source. Feel free to use, modify, and share it!
 
 ---
 *Created for the Lilith Linux community.*
-# lil-fun
