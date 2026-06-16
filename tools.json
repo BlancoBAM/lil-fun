@@ -1,0 +1,83 @@
+[
+  {
+    "name": "cowsay",
+    "description": "Generate an ASCII art cow with a message.",
+    "install_cmd": "sudo apt-get install -y cowsay",
+    "tool_name": "cowsay",
+    "example": "cowsay 'Hello World'",
+    "instructions": "Type a message to see the cow say it.",
+    "has_fonts": false
+  },
+  {
+    "name": "fortune",
+    "description": "Display random messages/quotes.",
+    "install_cmd": "sudo apt-get install -y fortune",
+    "tool_name": "fortune",
+    "example": "fortune",
+    "instructions": "Press Enter to see a random fortune.",
+    "has_fonts": false
+  },
+  {
+    "name": "xcowsay",
+    "description": "Graphical cow on your desktop.",
+    "install_cmd": "sudo apt-get install -y xcowsay",
+    "tool_name": "xcowsay",
+    "example": "xcowsay 'Hello Desktop'",
+    "instructions": "Enter text and it will appear in a bubble on your screen.",
+    "has_fonts": false
+  },
+  {
+    "name": "yes",
+    "description": "Repeatedly prints a string until terminated.",
+    "install_cmd": "",
+    "tool_name": "yes",
+    "example": "yes 'I love Linux'",
+    "instructions": "Enter a string to repeat infinitely. Press Ctrl+C in terminal or exit here.",
+    "has_fonts": false
+  },
+  {
+    "name": "toilet",
+    "description": "ASCII art banners using various fonts.",
+    "install_cmd": "sudo apt-get install -y toilet",
+    "tool_name": "toilet",
+    "example": "toilet 'Lil Fun'",
+    "instructions": "Select a font and enter text to see it in large format.",
+    "has_fonts": true
+  },
+  {
+    "name": "figlet",
+    "description": "Create large text fonts (similar to toilet).",
+    "install_cmd": "sudo apt-get install -y figlet",
+    "tool_name": "figlet",
+    "example": "figlet 'Hello'",
+    "instructions": "Select a font and enter text to see it in large format.",
+    "has_fonts": true
+  },
+  {
+    "name": "cmatrix",
+    "description": "Animated Matrix-like rain of characters.",
+    "install_cmd": "sudo apt-get install -y cmatrix",
+    "tool_name": "cmatrix",
+    "example": "cmatrix",
+    "instructions": "This will run in your terminal. Best viewed outside this TUI.",
+    "has_fonts": false
+  },
+  {
+    "name": "oneko",
+    "description": "Animated cat that follows your mouse pointer.",
+    "install_cmd": "sudo apt-get install -y oneko",
+    "tool_name": "oneko",
+    "example": "oneko",
+    "instructions": "A small cat will start chasing your cursor!",
+    "has_fonts": false
+  },
+  {
+    "name": "bb",
+    "description": "Animated ASCII art bouncing ball demo.",
+    "install_cmd": "sudo apt-get install -y bb",
+    "tool_name": "bb",
+    "example": "bb",
+    "instructions": "A classic ASCII art demonstration.",
+    "has_fonts": false
+  }
+]
