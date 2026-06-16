@@ -6,7 +6,8 @@
     "tool_name": "cowsay",
     "example": "cowsay 'Hello World'",
     "instructions": "Type a message to see the cow say it.",
-    "has_fonts": false
+    "has_fonts": false,
+    "run_mode": "Internal"
   },
   {
     "name": "fortune",
@@ -15,7 +16,8 @@
     "tool_name": "fortune",
     "example": "fortune",
     "instructions": "Press Enter to see a random fortune.",
-    "has_fonts": false
+    "has_fonts": false,
+    "run_mode": "Internal"
   },
   {
     "name": "xcowsay",
@@ -24,7 +26,8 @@
     "tool_name": "xcowsay",
     "example": "xcowsay 'Hello Desktop'",
     "instructions": "Enter text and it will appear in a bubble on your screen.",
-    "has_fonts": false
+    "has_fonts": false,
+    "run_mode": "External"
   },
   {
     "name": "yes",
@@ -32,8 +35,9 @@
     "install_cmd": "",
     "tool_name": "yes",
     "example": "yes 'I love Linux'",
-    "instructions": "Enter a string to repeat infinitely. Press Ctrl+C in terminal or exit here.",
-    "has_fonts": false
+    "instructions": "Prints your input forever. Use carefully!",
+    "has_fonts": false,
+    "run_mode": "External"
   },
   {
     "name": "toilet",
@@ -42,7 +46,8 @@
     "tool_name": "toilet",
     "example": "toilet 'Lil Fun'",
     "instructions": "Select a font and enter text to see it in large format.",
-    "has_fonts": true
+    "has_fonts": true,
+    "run_mode": "Internal"
   },
   {
     "name": "figlet",
@@ -51,7 +56,8 @@
     "tool_name": "figlet",
     "example": "figlet 'Hello'",
     "instructions": "Select a font and enter text to see it in large format.",
-    "has_fonts": true
+    "has_fonts": true,
+    "run_mode": "Internal"
   },
   {
     "name": "cmatrix",
@@ -59,8 +65,9 @@
     "install_cmd": "sudo apt-get install -y cmatrix",
     "tool_name": "cmatrix",
     "example": "cmatrix",
-    "instructions": "This will run in your terminal. Best viewed outside this TUI.",
-    "has_fonts": false
+    "instructions": "The classic Matrix digital rain.",
+    "has_fonts": false,
+    "run_mode": "External"
   },
   {
     "name": "oneko",
@@ -69,7 +76,8 @@
     "tool_name": "oneko",
     "example": "oneko",
     "instructions": "A small cat will start chasing your cursor!",
-    "has_fonts": false
+    "has_fonts": false,
+    "run_mode": "External"
   },
   {
     "name": "bb",
@@ -78,6 +86,47 @@
     "tool_name": "bb",
     "example": "bb",
     "instructions": "A classic ASCII art demonstration.",
-    "has_fonts": false
+    "has_fonts": false,
+    "run_mode": "External"
+  },
+  {
+    "name": "asciiaquarium",
+    "description": "An aquarium in your terminal using ASCII art.",
+    "install_cmd": "sudo apt-get install -y asciiaquarium",
+    "tool_name": "asciiaquarium",
+    "example": "asciiaquarium",
+    "instructions": "Enjoy the peaceful ASCII fish.",
+    "has_fonts": false,
+    "run_mode": "External"
+  },
+  {
+    "name": "rig",
+    "description": "Generates random identities (fake names, addresses, etc.).",
+    "install_cmd": "sudo apt-get install -y rig",
+    "tool_name": "rig",
+    "example": "rig",
+    "instructions": "Generate a random identity.",
+    "has_fonts": false,
+    "run_mode": "Internal"
+  },
+  {
+    "name": "xeyes",
+    "description": "A pair of eyes that follow your cursor.",
+    "install_cmd": "sudo apt-get install -y x11-apps",
+    "tool_name": "xeyes",
+    "example": "xeyes",
+    "instructions": "Watch the eyes follow you around.",
+    "has_fonts": false,
+    "run_mode": "External"
+  },
+  {
+    "name": "while loop clock",
+    "description": "A stylized clock using a while loop and toilet.",
+    "install_cmd": "sudo apt-get install -y toilet",
+    "tool_name": "while",
+    "example": "while true; do clear; date | toilet; sleep 1; done",
+    "instructions": "A bash-based stylized clock.",
+    "has_fonts": false,
+    "run_mode": "External"
   }
 ]

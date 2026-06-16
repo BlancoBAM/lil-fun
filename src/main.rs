@@ -2,9 +2,9 @@ mod app;
 mod ui;
 
 use anyhow::Result;
-use app::{App, AppState};
+use app::{App, AppState, RunMode};
 use crossterm::{
-    event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode},
+    event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyModifiers},
     execute,
     terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
 };
@@ -12,7 +12,7 @@ use ratatui::{
     backend::{Backend, CrosstermBackend},
     Terminal,
 };
-use std::{io, process::{Command, Stdio}, time::{Duration, Instant}};
+use std::{fs, io, process::{Command, Stdio}, time::{Duration, Instant}};
 use tui_input::backend::crossterm::EventHandler;
 
 #[tokio::main]
@@ -45,7 +45,6 @@ async fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App) -> Resul
     let tick_rate = Duration::from_millis(100);
     let mut last_tick = Instant::now();
     
-    // Initial clear to start fresh
     terminal.clear()?;
 
     loop {
@@ -89,21 +88,34 @@ async fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App) -> Resul
                         KeyCode::Up => app.previous(),
                         _ => {}
                     },
-                    AppState::ToolInput => match key.code {
-                        KeyCode::Enter => {
-                            run_tool(app).await?;
-                            app.state = AppState::ToolOutput;
+                    AppState::ToolInput => {
+                        if key.code == KeyCode::Char('s') && key.modifiers.contains(KeyModifiers::CONTROL) {
+                            generate_script(app).await?;
+                            app.state = AppState::ScriptSaved;
                             terminal.clear()?;
-                        }
-                        KeyCode::Esc => {
-                            app.state = AppState::Menu;
-                            terminal.clear()?;
-                        }
-                        _ => {
-                            app.input.handle_event(&Event::Key(key));
+                        } else {
+                            match key.code {
+                                KeyCode::Enter => {
+                                    run_tool(app).await?;
+                                    if app.selected_package().run_mode == RunMode::Internal {
+                                        app.state = AppState::ToolOutput;
+                                    } else {
+                                        app.state = AppState::Menu;
+                                        app.status_message = format!("Started {} in separate process", app.selected_package().name);
+                                    }
+                                    terminal.clear()?;
+                                }
+                                KeyCode::Esc => {
+                                    app.state = AppState::Menu;
+                                    terminal.clear()?;
+                                }
+                                _ => {
+                                    app.input.handle_event(&Event::Key(key));
+                                }
+                            }
                         }
                     },
-                    AppState::ToolOutput => {
+                    AppState::ToolOutput | AppState::ScriptSaved => {
                         if matches!(key.code, KeyCode::Enter | KeyCode::Esc) {
                             app.state = AppState::Menu;
                             terminal.clear()?;
@@ -160,40 +172,82 @@ async fn run_tool(app: &mut App) -> Result<()> {
     let pkg = app.selected_package().clone();
     let input_value = app.input.value().to_string();
     
-    let cmd_str = if pkg.tool_name == "fortune" {
-        "fortune".to_string()
-    } else if pkg.tool_name == "cmatrix" {
-        "cmatrix -t -u 2".to_string() // Use timed mode for demo
-    } else if pkg.tool_name == "oneko" || pkg.tool_name == "bb" {
-        pkg.tool_name.clone()
-    } else {
-        let font_arg = if let Some(ref f) = app.selected_font {
-            format!(" -f {}", f)
+    let cmd_str = get_command_string(&pkg, &input_value, app.selected_font.as_deref());
+
+    if pkg.run_mode == RunMode::External {
+        let final_cmd = if app.zellij_available {
+            format!("zellij run --name \"Lil Fun - {}\" -- sh -c \"{}; echo ''; echo 'Press Enter to close...'; read\"", pkg.name, cmd_str)
         } else {
-            "".to_string()
+            format!("x-terminal-emulator -e sh -c \"{}; echo ''; echo 'Press Enter to close...'; read\"", cmd_str)
         };
-        format!("echo \"{}\" | {}{}", input_value, pkg.tool_name, font_arg)
-    };
 
-    let output = Command::new("sh")
-        .arg("-c")
-        .arg(&cmd_str)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .output();
+        Command::new("sh")
+            .arg("-c")
+            .arg(&final_cmd)
+            .spawn()?;
+    } else {
+        let output = Command::new("sh")
+            .arg("-c")
+            .arg(&cmd_str)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .output();
 
-    match output {
-        Ok(o) => {
-            app.last_output = String::from_utf8_lossy(&o.stdout).to_string();
-            if !o.stderr.is_empty() {
-                app.last_output.push_str("\nErrors/Messages:\n");
-                app.last_output.push_str(&String::from_utf8_lossy(&o.stderr));
+        match output {
+            Ok(o) => {
+                app.last_output = String::from_utf8_lossy(&o.stdout).to_string();
+                if !o.stderr.is_empty() {
+                    app.last_output.push_str("\nErrors/Messages:\n");
+                    app.last_output.push_str(&String::from_utf8_lossy(&o.stderr));
+                }
+                if app.last_output.trim().is_empty() && o.status.success() {
+                    app.last_output = "Command executed successfully.".to_string();
+                }
             }
-            if app.last_output.trim().is_empty() && o.status.success() {
-                app.last_output = "Command executed successfully (no output).".to_string();
-            }
+            Err(e) => app.last_output = format!("Failed to run tool: {}", e),
         }
-        Err(e) => app.last_output = format!("Failed to run tool: {}", e),
     }
     Ok(())
+}
+
+async fn generate_script(app: &mut App) -> Result<()> {
+    let pkg = app.selected_package().clone();
+    let input_value = app.input.value().to_string();
+    let cmd_str = get_command_string(&pkg, &input_value, app.selected_font.as_deref());
+    
+    let script_content = format!("#!/bin/bash\n# Generated by Lil Fun TUI\n{}\n", cmd_str);
+    let filename = format!("{}_script.sh", pkg.name.replace(" ", "_"));
+    
+    fs::write(&filename, script_content)?;
+    
+    // Make executable
+    Command::new("chmod")
+        .arg("+x")
+        .arg(&filename)
+        .output()?;
+        
+    app.last_output = format!("Saved as: {} in current directory.", filename);
+    Ok(())
+}
+
+fn get_command_string(pkg: &app::Package, input: &str, font: Option<&str>) -> String {
+    match pkg.tool_name.as_str() {
+        "fortune" => "fortune".to_string(),
+        "rig" => "rig".to_string(),
+        "cmatrix" => "cmatrix -s".to_string(),
+        "oneko" => "oneko".to_string(),
+        "bb" => "bb".to_string(),
+        "asciiaquarium" => "asciiaquarium".to_string(),
+        "xeyes" => "xeyes".to_string(),
+        "while" => "while true; do clear; date '+%D %T' | toilet -f term -F border --gay; sleep 1; done".to_string(),
+        "yes" => format!("yes \"{}\"", if input.is_empty() { "y" } else { input }),
+        _ => {
+            let font_arg = if let Some(f) = font {
+                format!(" -f {}", f)
+            } else {
+                "".to_string()
+            };
+            format!("echo \"{}\" | {}{}", if input.is_empty() { "Hello" } else { input }, pkg.tool_name, font_arg)
+        }
+    }
 }

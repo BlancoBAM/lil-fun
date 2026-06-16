@@ -10,6 +10,13 @@ pub enum AppState {
     SelectFont,
     ToolInput,
     ToolOutput,
+    ScriptSaved,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum RunMode {
+    Internal,
+    External,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -23,6 +30,7 @@ pub struct Package {
     #[serde(skip)]
     pub installed: bool,
     pub has_fonts: bool,
+    pub run_mode: RunMode,
 }
 
 pub struct App {
@@ -36,11 +44,13 @@ pub struct App {
     pub selected_font: Option<String>,
     pub fonts: Vec<String>,
     pub selected_font_index: usize,
+    pub zellij_available: bool,
 }
 
 impl App {
     pub fn new() -> Self {
         let packages = Self::load_packages().unwrap_or_else(|_| Vec::new());
+        let zellij_available = which("zellij").is_ok();
 
         let mut app = Self {
             state: AppState::Menu,
@@ -53,6 +63,7 @@ impl App {
             selected_font: None,
             fonts: Vec::new(),
             selected_font_index: 0,
+            zellij_available,
         };
         app.refresh_installation_status();
         app
@@ -66,7 +77,7 @@ impl App {
 
     pub fn refresh_installation_status(&mut self) {
         for pkg in &mut self.packages {
-            if pkg.tool_name == "yes" {
+            if pkg.tool_name == "yes" || pkg.tool_name == "while" {
                 pkg.installed = true;
             } else {
                 pkg.installed = which(&pkg.tool_name).is_ok();
@@ -76,7 +87,6 @@ impl App {
 
     pub fn discover_fonts(&mut self) {
         let mut fonts = Vec::new();
-        // Check standard figlet/toilet paths
         let paths = ["/usr/share/figlet", "/usr/share/toilet"];
         for path in paths {
             if let Ok(entries) = fs::read_dir(path) {

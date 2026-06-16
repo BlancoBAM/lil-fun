@@ -1,4 +1,4 @@
-use crate::app::{App, AppState};
+use crate::app::{App, AppState, RunMode};
 use ratatui::{
     layout::{Alignment, Constraint, Direction, Layout, Rect},
     style::{Color, Modifier, Style},
@@ -25,6 +25,7 @@ pub fn render(f: &mut Frame, app: &mut App) {
         AppState::SelectFont => render_select_font(f, app, chunks[1]),
         AppState::ToolInput => render_tool_input(f, app, chunks[1]),
         AppState::ToolOutput => render_tool_output(f, app, chunks[1]),
+        AppState::ScriptSaved => render_script_saved(f, app, chunks[1]),
     }
 
     render_footer(f, app, chunks[2]);
@@ -140,10 +141,10 @@ fn render_tool_input(f: &mut Frame, app: &App, area: Rect) {
         .split(area);
 
     let pkg = app.selected_package();
-    let input_title = if pkg.tool_name == "fortune" || pkg.tool_name == "cmatrix" || pkg.tool_name == "oneko" || pkg.tool_name == "bb" {
+    let input_title = if pkg.tool_name == "fortune" || pkg.tool_name == "rig" {
         format!("{} - No input needed", pkg.name)
     } else {
-        format!("Enter text for {}", pkg.name)
+        format!("Enter text/config for {}", pkg.name)
     };
     
     let input = Paragraph::new(app.input.value())
@@ -158,12 +159,22 @@ fn render_tool_input(f: &mut Frame, app: &App, area: Rect) {
         "".to_string()
     };
 
+    let run_info = match pkg.run_mode {
+        RunMode::Internal => "Runs within this TUI window.",
+        RunMode::External => if app.zellij_available {
+            "Will open in a NEW Zellij pane/window."
+        } else {
+            "Will run in a separate terminal process."
+        },
+    };
+
     let instructions = format!(
-        "Tool: {}\nDescription: {}\nExample Usage: {}{}\n\nInstructions: {}\n",
+        "Tool: {}\nDescription: {}\nExample Usage: {}{}\n\nExecution: {}\n\nInstructions: {}\n",
         pkg.name,
         pkg.description,
         pkg.example,
         font_info,
+        run_info,
         pkg.instructions
     );
 
@@ -173,7 +184,7 @@ fn render_tool_input(f: &mut Frame, app: &App, area: Rect) {
     
     f.render_widget(instr_p, chunks[1]);
     
-    if !pkg.example.is_empty() && pkg.tool_name != "fortune" && pkg.tool_name != "cmatrix" && pkg.tool_name != "oneko" && pkg.tool_name != "bb" {
+    if pkg.tool_name != "fortune" && pkg.tool_name != "rig" && pkg.tool_name != "cmatrix" && pkg.tool_name != "oneko" && pkg.tool_name != "bb" && pkg.tool_name != "asciiaquarium" && pkg.tool_name != "xeyes" && pkg.tool_name != "while" {
         f.set_cursor(
             chunks[0].x + app.input.visual_cursor() as u16 + 1,
             chunks[0].y + 1,
@@ -193,13 +204,27 @@ fn render_tool_output(f: &mut Frame, app: &App, area: Rect) {
     f.render_widget(paragraph, area);
 }
 
+fn render_script_saved(f: &mut Frame, app: &App, area: Rect) {
+    let text = format!(
+        "✅ Script generated and saved!\n\nTool: {}\n\nYou can now run this script system-wide.\n\nOutput Message: {}",
+        app.selected_package().name,
+        app.last_output
+    );
+    let p = Paragraph::new(text)
+        .alignment(Alignment::Center)
+        .block(Block::default().borders(Borders::ALL).title("Script Generator"))
+        .wrap(Wrap { trim: true });
+    f.render_widget(p, area);
+}
+
 fn render_footer(f: &mut Frame, app: &App, area: Rect) {
     let text = match app.state {
         AppState::Menu => "↑/↓: Navigate | 1-9: Select | Enter: Install/Run | q: Exit",
         AppState::Installing => "Installing... Please wait.",
         AppState::SelectFont => "↑/↓: Navigate | Enter: Select Font | Esc: Back",
-        AppState::ToolInput => "Enter: Run | Esc: Back",
+        AppState::ToolInput => "Enter: Run | Ctrl+S: Generate Script | Esc: Back",
         AppState::ToolOutput => "Enter/Esc: Back to Menu",
+        AppState::ScriptSaved => "Enter/Esc: Back to Menu",
     };
     
     let footer = Paragraph::new(text)
